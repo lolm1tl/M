@@ -1,78 +1,89 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Для тебя, госпожа Марина</title>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body {
-            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
-            color: #fff;
-            font-family: 'Segoe UI', Tahoma, sans-serif;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            text-align: center;
-            padding: 20px;
-            cursor: pointer;
-            user-select: none;
-        }
-        h1 {
-            font-size: 2.5rem;
-            margin-bottom: 20px;
-            text-shadow: 0 0 20px rgba(255, 100, 200, 0.6);
-            animation: pulse 2s ease-in-out infinite;
-        }
-        p {
-            font-size: 1.3rem;
-            opacity: 0.85;
-            margin-bottom: 40px;
-        }
-        .hint {
-            font-size: 0.9rem;
-            opacity: 0.5;
-            margin-top: 30px;
-            transition: opacity 0.5s;
-        }
-        .hint.hidden { opacity: 0; }
-        @keyframes pulse {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.05); }
-        }
-    </style>
-</head>
-<body>
 
-    <h1>Марина лох</h1>
-    <p>Для тебя, госпожа Марина</p>
-    <div class="hint" id="hint">👆 Коснись экрана, чтобы включить дельфинов</div>
-
-    <audio id="bgMusic" src="Дельфины.mp3" loop preload="auto"></audio>
-
-    <script>
-        const audio = document.getElementById('bgMusic');
-        const hint = document.getElementById('hint');
-        audio.volume = 0.7;
-
-        function startMusic() {
-            const playPromise = audio.play();
-            if (playPromise !== undefined) {
-                playPromise.then(() => {
-                    console.log('Дельфины поплыли 🐬');
-                    hint.classList.add('hidden');
-                }).catch(err => {
-                    console.error('Не удалось запустить:', err);
-                });
-            }
-        }
-
-        // Реагируем на первый клик/тап по любой части страницы
-        document.addEventListener('click', startMusic, { once: true });
-        document.addEventListener('touchstart', startMusic, { once: true });
-    </script>
-
-</body>
-</html>
+<!doctype html><html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Марина лох</title>
+<meta name="claude:search" content="Подарочная страница: сердце из частиц и кнопка, затем 3D-цветы из букв. Лилию можно вращать пальцем.">
+<style>
+:root{color-scheme:dark;--bg:#000;--ink:#f6e9ee;--rose:#ff4466;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:Georgia,serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+#start{position:fixed;left:0;right:0;display:flex;justify-content:center;gap:10px;bottom:0;padding:0 12px calc(28px + env(safe-area-inset-bottom,0px))}
+button{font:italic 18px Georgia,serif;color:var(--ink);background:#000c;border:1px solid #ff446680;border-radius:40px;padding:13px 22px}
+#start button{font-size:21px;box-shadow:0 0 24px #ff446666}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+[hidden]{display:none!important}
+</style></head><body>
+<canvas id="c" aria-label="3D-картина, вращайте пальцем"></canvas>
+<div id="start"><button id="go">Для тебя, госпожа Марина</button></div>
+<script>
+const c=document.getElementById('c'),g=c.getContext('2d'),R=Math.random,PI=Math.PI,sin=Math.sin,cos=Math.cos;
+const TEXT='МАРИНАЛЮБИТЬСИЯТЬМЕЧТАТЬЦВЕСТИ';
+let W,H,D,pts=[],mode='heart',t0=performance.now(),yaw=0,pitch=.3,zoom=1,n=0;
+function size(){D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*D;c.height=H*D}
+addEventListener('resize',size);size();
+const cache={};
+function sprite(ch,col){const k=ch+col;if(!cache[k]){const s=cache[k]=document.createElement('canvas');s.width=s.height=32;const x=s.getContext('2d');x.font='bold 24px monospace';x.textAlign='center';x.textBaseline='middle';x.fillStyle=col;x.shadowColor=col;x.shadowBlur=5;x.fillText(ch,16,17)}return cache[k]}
+function add(x,y,z,col,delay,from){pts.push({x,y,z,col,d:delay,f:from||[0,y,0],ch:TEXT[n++%TEXT.length],p:R()*7})}
+function head(x,y,z,col){const b=.55;add(x,y*cos(b)-z*sin(b),y*sin(b)+z*cos(b),col,1+Math.hypot(x,z)/160+R()*.3,[0,0,0])}
+function petal(a,u,r,y,w,col){head(cos(a)*r-sin(a)*u*w,y,sin(a)*r+cos(a)*u*w,col)}
+const flowers={
+lily(){for(let k=0;k<6;k++)for(let i=0;i<330;i++){const t=R(),u=R()*2-1,a=k*PI/3,w=48*Math.pow(sin(PI*Math.min(t,.98)),.8),e=Math.abs(u)>.8;
+petal(a,u,12+160*t,(k%2?100:115)*sin(t*2.2)-25*t*t+Math.abs(u)*14*t,w,Math.abs(u)<.09?'#ffd36b':e?'#ff7fae':t<.35?'#ffc4d8':'#fff0f5')}
+for(let k=0;k<6;k++)for(let i=0;i<30;i++){const t=i/29,a=k*PI/3+.5,r=65*t*t;head(cos(a)*r,165*t,sin(a)*r,i>24?'#ff8a1f':'#d8f2b0')}}};
+function build(){pts=[];n=0;t0=performance.now();
+for(let i=0;i<520;i++){const t=R(),a=R()*7;add(sin(t*3)*10+cos(a)*6,-290+290*t,sin(a)*6,R()<.5?'#4f9d55':'#8fd48a',t,[0,-290,0])}
+for(const s of[1,-1])for(let i=0;i<230;i++){const t=R(),u=R()*2-1;add(s*(8+120*t),-200+s*15+110*t-55*t*t+Math.abs(u)*6,u*26*sin(PI*t)+s*20*t,Math.abs(u)<.1?'#b6efa8':'#3f8a4b',.6+t*.6,[0,-200+s*15,0])}
+flowers.lily();
+for(let i=0;i<110;i++)add(R()*440-220,R()*500-300,R()*440-220,'#d9b8d0',1+R()*2)}
+const HP=[],O=document.createElement('canvas'),og=O.getContext('2d');let img;
+function shape(a){return[16*Math.pow(sin(a),3),13*cos(a)-5*cos(2*a)-2*cos(3*a)-cos(4*a)+2.5]}
+const poly=[];for(let i=0;i<90;i++)poly.push(shape(i/90*2*PI));
+function inside(x,y){let r=false;for(let i=0,j=89;i<90;j=i++){const[a,b]=poly[i],[c,d]=poly[j];if((b>y)!=(d>y)&&x<(c-a)*(y-b)/(d-b)+a)r=!r}return r}
+function rnd(){let x,y;do{x=R()*32-16;y=R()*30-15}while(!inside(x,y));return[x,y]}
+function dot(x,y,col,j){const w=1+.025*sin(x*1.9+y*.7)+.02*sin(y*2.7-x*1.3)+.012*sin(x*5+y*4);
+x=x*w+(R()-.5)*j;y=y*w+(R()-.5)*j;const e=Math.min(1,(x*x+y*y)/250);HP.push(x,y,(R()-.5)*9*Math.sqrt(1-e*.9),col,R()*7)}
+function heart(){for(let i=0;i<24000;i++){const[x,y]=rnd();dot(x,y,R()<.2?2:0,.2)}
+for(let i=0;i<10000;i++){const a=R()*2*PI,[x,y]=shape(a),k=1-Math.pow(R(),3)*.09+.02*sin(a*23)*sin(a*9);dot(x*k,y*k,R()<.45?1:0,.25)}
+for(let v=0;v<110;v++){let[x,y]=rnd(),d=R()*7;for(let i=0;i<30;i++){d+=(R()-.5)*1.3;const nx=x+cos(d)*.33,ny=y+sin(d)*.33;if(!inside(nx,ny))break;for(let k=0;k<8;k++){const t=R();dot(x+(nx-x)*t,y+(ny-y)*t,k<3?1:0,.13)}x=nx;y=ny}}}
+const COL=[[150,22,48],[235,60,95],[105,40,120]];
+function drawHeart(now,beat){const q=Math.min(D,1.5),w=Math.round(W*q),h=Math.round(H*q);
+if(!img||O.width!=w||O.height!=h){O.width=w;O.height=h;img=og.createImageData(w,h)}
+const d=img.data;d.fill(0);const S=Math.min(W*.85/32,H*.6/30)*zoom*q*beat,cs=cos(yaw),sn=sin(yaw),t=now/600;
+for(let i=0;i<HP.length;i+=5){const x=HP[i],y=HP[i+1],z=HP[i+2],ph=HP[i+4],X=x*cs+z*sn+sin(t+y*.8+ph*.3)*.09,Y=y+cos(t+x*.7)*.09,
+px=w/2+X*S|0,py=h*.49-Y*S|0;if(px<0||py<0||px>=w-1||py>=h)continue;const c=COL[HP[i+3]],o=(py*w+px)*4;
+for(const k of[o,o+4]){d[k]+=c[0];d[k+1]+=c[1];d[k+2]+=c[2];d[k+3]=255}}
+og.putImageData(img,0,0);g.drawImage(O,0,0,W,H)}
+heart();
+const PT=Array.from({length:34},()=>({x:R(),y:R(),s:5+R()*8,v:35+R()*55,a:R()*7}));
+let last=0;
+function petals(now){const dt=Math.min(.05,(now-last)/1000);last=now;for(const q of PT){if(!calm){q.x-=q.v*dt/W;q.a+=dt*2}if(q.x<-.05){q.x=1.05;q.y=R()}
+g.save();g.translate(q.x*W,q.y*H+sin(q.a)*18);g.rotate(q.a*.7);g.scale(1,.35+.65*Math.abs(cos(q.a)));g.globalAlpha=.8;g.fillStyle=q.s>9?'#ffb3c9':'#ff7fa6';
+g.beginPath();g.moveTo(-q.s,0);g.quadraticCurveTo(0,-q.s,q.s,0);g.quadraticCurveTo(0,q.s*.7,-q.s,0);g.fill();g.restore()}g.globalAlpha=1}
+function butterfly(now,S,cy,p,time){const t=calm?1:now/1000,a=t*.8,x=cos(a)*135,z=sin(a)*135,y=175+sin(t*2.3)*30,f=calm?.3:.2+sin(t*10)*.9,fx=-sin(a),fz=cos(a),rx=cos(a),rz=sin(a);
+const pr=(side,fw,up)=>{const wx=x+rx*side+fx*fw,wz=z+rz*side+fz*fw,X=wx*cos(yaw)+wz*sin(yaw),Z=wz*cos(yaw)-wx*sin(yaw),wy=y+up,Y=wy*cos(p)-Z*sin(p),Zz=wy*sin(p)+Z*cos(p),m=900/(900-Zz)*S;return[W/2+X*m,cy-Y*m,Zz]};
+const out=[],K=.65,dot=(side,fw,up,col,i)=>{const[px,py,d]=pr(side*K,fw*K,up*K),sz=8*S*900/(900-d);out.push([0,0,d,0,null,()=>{g.globalAlpha=calm?1:Math.min(1,time/2);g.drawImage(sprite(TEXT[i%TEXT.length],col),px-sz/2,py-sz/2,sz,sz)}])};
+for(let i=0;i<7;i++)dot(0,18-i*5.5,0,'#ffffff',i);
+let i=0;for(const d of[-1,1])for(const[cx,cz,ax,az,col]of[[23,14,20,15,'#8fd8ff'],[17,-15,14,13,'#b69cff']])for(let l=-az;l<=az;l+=5.5)for(let w=-ax;w<=ax;w+=5.5){const e=(w/ax)**2+(l/az)**2;if(e<=1.05)dot(d*(cx+w)*cos(f),cz+l,(cx+w)*sin(f),e>.6?'#ffffff':col,i++)}
+return out}
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function draw(now){const time=(now-t0)/1000;g.setTransform(D,0,0,D,0,0);g.clearRect(0,0,W,H);
+if(!drag&&!calm){if(mode=='heart')yaw=sin(now/1600)*.35;else yaw+=.004}
+const S=Math.min(W/400,H/620)*zoom,cy=H*.45,hrt=mode=='heart',beat=hrt&&!calm?1+.05*Math.pow(sin(now/420),8):1,p=hrt?0:pitch;
+const out=pts.map(q=>{let x=q.x,y=q.y,z=q.z;if(!hrt){let k=calm?1:Math.max(0,Math.min(1,(time-q.d)/1.2));if(!k)return;k=k*k*(3-2*k);x=q.f[0]+(x-q.f[0])*k;y=q.f[1]+(y-q.f[1])*k;z=q.f[2]+(z-q.f[2])*k;y+=60}
+const X=x*cos(yaw)+z*sin(yaw),Z=z*cos(yaw)-x*sin(yaw),Y=y*cos(p)-Z*sin(p),Zz=y*sin(p)+Z*cos(p),m=900/(900-Zz)*S*beat;return[W/2+X*m,cy-Y*m,Zz,m,q]}).filter(Boolean);
+if(hrt){drawHeart(now,beat);requestAnimationFrame(draw);return}
+if(!hrt)out.push(...butterfly(now,S,cy,p,time));
+out.sort((a,b)=>a[2]-b[2]);
+for(const[x,y,z,m,q,wingDraw]of out){if(wingDraw){wingDraw();continue}g.globalAlpha=Math.max(.3,Math.min(1,.75+z/300));const s=13*m;g.drawImage(sprite(q.ch,q.col),x-s/2,y-s/2,s,s)}
+g.globalAlpha=1;petals(now);
+requestAnimationFrame(draw)}
+let drag=false;const P=new Map();
+c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);P.set(e.pointerId,e);drag=true};
+c.onpointermove=e=>{const o=P.get(e.pointerId);if(!o)return;const other=[...P.values()].find(v=>v.pointerId!=e.pointerId);
+if(other){const a=Math.hypot(o.clientX-other.clientX,o.clientY-other.clientY),b=Math.hypot(e.clientX-other.clientX,e.clientY-other.clientY);if(a)zoom=Math.max(.6,Math.min(2.2,zoom*b/a))}
+else{yaw+=(e.clientX-o.clientX)*.01;pitch=Math.max(-.6,Math.min(1.3,pitch+(e.clientY-o.clientY)*.008))}P.set(e.pointerId,e)};
+c.onpointerup=c.onpointercancel=e=>{P.delete(e.pointerId);drag=P.size>0};
+c.onwheel=e=>zoom=Math.max(.6,Math.min(2.2,zoom-e.deltaY*.001));
+document.getElementById('go').onclick=()=>{mode='flower';yaw=0;document.getElementById('start').hidden=true;const m=document.getElementById('music');if(m)m.play().catch(()=>{});build()};
+requestAnimationFrame(draw);
+</script></body></html>
