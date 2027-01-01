@@ -75,9 +75,9 @@ return out}
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function draw(now){const time=(now-t0)/1000;g.setTransform(D,0,0,D,0,0);g.clearRect(0,0,W,H);
 if(!drag&&!calm){if(mode=='heart')yaw=sin(now/1600)*.35;else yaw+=.004}
-const narrow=W/H<0.6;
-const S=Math.min(W/400,H/620)*zoom*(narrow?0.85:1);
-const cy=H*(narrow?0.55:0.45);
+const narrow=W/H<0.75;
+const S=Math.min(W/400,H/620)*zoom*(narrow?0.66:1);
+const cy=H*(narrow?0.60:0.45);
 const hrt=mode=='heart',beat=hrt&&!calm?1+.05*Math.pow(sin(now/420),8):1,p=hrt?0:pitch;
 const out=pts.map(q=>{let x=q.x,y=q.y,z=q.z;if(!hrt){let k=calm?1:Math.max(0,Math.min(1,(time-q.d)/1.2));if(!k)return;k=k*k*(3-2*k);x=q.f[0]+(x-q.f[0])*k;y=q.f[1]+(y-q.f[1])*k;z=q.f[2]+(z-q.f[2])*k;y+=60}
 const X=x*cos(yaw)+z*sin(yaw),Z=z*cos(yaw)-x*sin(yaw),Y=y*cos(p)-Z*sin(p),Zz=y*sin(p)+Z*cos(p),m=900/(900-Zz)*S*beat;return[W/2+X*m,cy-Y*m,Zz,m,q]}).filter(Boolean);
